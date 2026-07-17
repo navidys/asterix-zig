@@ -62,12 +62,28 @@ pub const Reader = struct {
 
     pub fn readU32(self: *Reader) !u32 {
         const bytes = try self.readSlice(4);
-        return std.mem.readInt(u32, bytes, .big);
+        return std.mem.readInt(u32, bytes[0..4], .big);
     }
 
     pub fn readI16(self: *Reader) !i16 {
         const bytes = try self.readSlice(2);
-        return std.mem.readInt(i16, bytes, .big);
+        return std.mem.readInt(i16, bytes[0..2], .big);
+    }
+
+    pub fn readI24(self: *Reader) !i32 {
+        const raw = try self.readU24();
+
+        // Sign extend 24-bit to 32-bit
+        if ((raw & 0x800000) != 0) {
+            return @bitCast(raw | 0xFF000000);
+        }
+
+        return @intCast(raw);
+    }
+
+    pub fn readI32(self: *Reader) !i32 {
+        const bytes = try self.readSlice(4);
+        return std.mem.readInt(i32, bytes[0..4], .big);
     }
 
     pub fn readSlice(self: *Reader, len: usize) ![]const u8 {

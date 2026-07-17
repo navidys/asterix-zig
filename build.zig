@@ -35,6 +35,7 @@ pub fn build(b: *std.Build) void {
     // build examples
     for ([_][]const u8{
         "cat001",
+        "cat062",
     }) |example_name| {
         const example = b.addExecutable(.{
             .name = example_name,

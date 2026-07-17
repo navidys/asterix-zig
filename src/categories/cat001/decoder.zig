@@ -7,9 +7,7 @@ const uap = @import("uap.zig");
 pub const Record = items.Record;
 
 /// Decode one CAT001 payload
-pub fn decode(
-    data: []const u8,
-) !Record {
+pub fn decode(data: []const u8) !Record {
     var reader = Reader.init(data);
 
     // Read FSPEC
