@@ -28,31 +28,14 @@ pub const Record = struct {
     position: ?Position,
 };
 
-pub fn decodeItem(record: *Record, item: ?DataItem, reader: *Reader) !void {
-    switch (item.?) {
-        .I001_010 => {
-            record.data_source = try decode010(reader);
-        },
-        .I001_020 => {
-            record.target_report = try decode020(reader);
-        },
-        .I001_040 => {
-            record.position = try decode040(reader);
-        },
-        else => {
-            return error.UnsupportedFRN;
-        },
-    }
-}
-
-fn decode010(reader: *Reader) !DataSource {
+pub fn decode010(reader: *Reader) !DataSource {
     return .{
         .sac = try reader.readByte(),
         .sic = try reader.readByte(),
     };
 }
 
-fn decode020(reader: *Reader) !TargetReport {
+pub fn decode020(reader: *Reader) !TargetReport {
     const value = try reader.readByte();
 
     return .{
@@ -61,7 +44,7 @@ fn decode020(reader: *Reader) !TargetReport {
     };
 }
 
-fn decode040(reader: *Reader) !Position {
+pub fn decode040(reader: *Reader) !Position {
     const range = try reader.readU16();
     const azimuth = try reader.readU16();
 

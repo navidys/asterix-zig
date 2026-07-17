@@ -6,11 +6,7 @@ const uap = @import("uap.zig");
 
 pub const Record = items.Record;
 
-pub const Error = error{
-    InvalidRecord,
-};
-
-/// Decode one CAT001 record
+/// Decode one CAT001 payload
 pub fn decode(
     data: []const u8,
 ) !Record {
@@ -31,11 +27,20 @@ pub fn decode(
         if (f.present(frn)) {
             const item = uap.itemFromFrnFast(frn);
 
-            try items.decodeItem(
-                &record,
-                item,
-                &reader,
-            );
+            switch (item.?) {
+                .I001_010 => {
+                    record.data_source = try items.decode010(&reader);
+                },
+                .I001_020 => {
+                    record.target_report = try items.decode020(&reader);
+                },
+                .I001_040 => {
+                    record.position = try items.decode040(&reader);
+                },
+                else => {
+                    return error.UnsupportedFRN;
+                },
+            }
         }
 
         frn += 1;
