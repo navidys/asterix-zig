@@ -1,0 +1,60 @@
+@startuml
+participant APP as APP
+participant ASTERIX_API as ASTERIX_API
+participant packet as packet
+participant dispatcher as dispatcher
+collections "categories\n(decoder)" as CAT_COLLECTIONS_DECODER
+collections "categories\n(items)" as CAT_COLLECTIONS_ITEMS
+participant reader as reader
+participant fspec as fspec
+
+APP -> ASTERIX_API: decode(data: []const u8)
+activate ASTERIX_API
+
+ASTERIX_API -> packet:  parse(data: []const u8)
+activate packet
+activate ASTERIX_API
+
+packet --> ASTERIX_API: Packet
+deactivate packet
+deactivate ASTERIX_API
+
+ASTERIX_API -> dispatcher: decode(Packet)
+activate dispatcher
+activate ASTERIX_API
+
+dispatcher -> CAT_COLLECTIONS_DECODER: decode(payload)
+activate CAT_COLLECTIONS_DECODER
+
+CAT_COLLECTIONS_DECODER -> reader: init(payload)
+activate CAT_COLLECTIONS_DECODER
+activate reader
+
+reader --> CAT_COLLECTIONS_DECODER: payload_reader
+deactivate reader
+deactivate CAT_COLLECTIONS_DECODER
+
+CAT_COLLECTIONS_DECODER -> fspec: parse(payload_reader)
+activate CAT_COLLECTIONS_DECODER
+activate fspec
+
+fspec --> CAT_COLLECTIONS_DECODER: FSPEC
+deactivate fspec
+deactivate CAT_COLLECTIONS_DECODER
+
+alt if FRN exist
+    CAT_COLLECTIONS_DECODER -> CAT_COLLECTIONS_ITEMS: decode_<FRN>(payload_reader)
+    CAT_COLLECTIONS_ITEMS --> CAT_COLLECTIONS_DECODER: record item
+end
+
+CAT_COLLECTIONS_DECODER --> dispatcher: Record
+deactivate CAT_COLLECTIONS_DECODER
+
+dispatcher --> ASTERIX_API: DecodedMessage
+deactivate dispatcher
+deactivate ASTERIX_API
+
+ASTERIX_API --> APP: DecodedMessage
+deactivate ASTERIX_API
+
+@enduml
