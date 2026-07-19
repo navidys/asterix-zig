@@ -25,7 +25,7 @@ pub fn decode(data: []const u8) !Record {
         .track_number = null,
         .target_identification = null,
         .acceleration = null,
-        .mode3a_code = null,
+        .mode_3a_code = null,
     };
 
     var frn: u8 = 1;
@@ -63,7 +63,7 @@ pub fn decode(data: []const u8) !Record {
                     record.acceleration = try items.decode210(&reader);
                 },
                 .I062_060 => {
-                    record.mode3a_code = try items.decode060(&reader);
+                    record.mode_3a_code = try items.decode060(&reader);
                 }, // TODO
                 .I062_245 => {
                     record.target_identification = try items.decode245(&reader);
