@@ -1,7 +1,5 @@
 const std = @import("std");
 
-const Error = @import("errors.zig").Error;
-
 pub const Packet = struct {
     /// ASTERIX Category
     category: u8,
@@ -14,7 +12,7 @@ pub const Packet = struct {
 };
 
 /// Parse one ASTERIX packet from memory.
-pub fn parse(data: []const u8) Error!Packet {
+pub fn parse(data: []const u8) !Packet {
     std.log.debug("packet received size={}", .{data.len});
 
     if (data.len < 3)

@@ -34,6 +34,10 @@ pub fn decode(data: []const u8) !Record {
 
             const item = uap.itemFromFrnFast(frn);
 
+            if (item == null) {
+                return error.CAT062InvalidFRNNumber;
+            }
+
             switch (item.?) {
                 .I062_010 => {
                     record.data_source = try items.decode010(&reader);
