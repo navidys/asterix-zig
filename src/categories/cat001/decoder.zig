@@ -1,3 +1,5 @@
+const std = @import("std");
+
 const Reader = @import("../../reader.zig").Reader;
 const fspec = @import("../../fspec.zig");
 
@@ -23,6 +25,8 @@ pub fn decode(data: []const u8) !Record {
 
     while (frn <= uap.max_frn) {
         if (f.present(frn)) {
+            std.log.debug("CAT001 FRN: {}", .{frn});
+
             const item = uap.itemFromFrnFast(frn);
 
             switch (item.?) {

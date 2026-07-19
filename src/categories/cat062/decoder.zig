@@ -29,10 +29,8 @@ pub fn decode(data: []const u8) !Record {
     var frn: u8 = 1;
 
     while (frn <= uap.max_frn) {
-        std.log.debug("checking FRN {}", .{frn});
-
         if (f.present(frn)) {
-            std.log.debug("FRN {} exist", .{frn});
+            std.log.debug("CAT062 FRN: {}", .{frn});
 
             const item = uap.itemFromFrnFast(frn);
 
