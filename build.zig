@@ -53,7 +53,7 @@ pub fn build(b: *std.Build) void {
 
     // step run tests
     const test_module = b.createModule(.{
-        .root_source_file = b.path("tests/asterix.zig"),
+        .root_source_file = b.path("tests/tests.zig"),
         .target = target,
         .optimize = optimize,
     });
