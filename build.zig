@@ -36,6 +36,8 @@ pub fn build(b: *std.Build) void {
     for ([_][]const u8{
         "cat001",
         "cat062",
+        "udp_server",
+        "udp_client",
     }) |example_name| {
         const example = b.addExecutable(.{
             .name = example_name,

@@ -1,3 +1,5 @@
+const std = @import("std");
+
 const Reader = @import("../../reader.zig").Reader;
 const fspec = @import("../../fspec.zig");
 
@@ -27,7 +29,11 @@ pub fn decode(data: []const u8) !Record {
     var frn: u8 = 1;
 
     while (frn <= uap.max_frn) {
+        std.log.debug("checking FRN {}", .{frn});
+
         if (f.present(frn)) {
+            std.log.debug("FRN {} exist", .{frn});
+
             const item = uap.itemFromFrnFast(frn);
 
             switch (item.?) {

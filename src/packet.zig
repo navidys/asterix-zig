@@ -15,10 +15,14 @@ pub const Packet = struct {
 
 /// Parse one ASTERIX packet from memory.
 pub fn parse(data: []const u8) Error!Packet {
+    std.log.debug("packet received size={}", .{data.len});
+
     if (data.len < 3)
         return error.BufferTooSmall;
 
     const length = std.mem.readInt(u16, data[1..3], .big);
+
+    std.log.debug("packet received length={}", .{length});
 
     if (length < 3)
         return error.InvalidLength;
