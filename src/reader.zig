@@ -65,6 +65,11 @@ pub const Reader = struct {
         return std.mem.readInt(u32, bytes[0..4], .big);
     }
 
+    pub fn readI8(self: *Reader) !i8 {
+        const bytes = try self.readSlice(1);
+        return std.mem.readInt(i8, bytes[0..1], .big);
+    }
+
     pub fn readI16(self: *Reader) !i16 {
         const bytes = try self.readSlice(2);
         return std.mem.readInt(i16, bytes[0..2], .big);

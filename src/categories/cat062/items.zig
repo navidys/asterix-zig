@@ -4,9 +4,9 @@ const Reader = @import("../../reader.zig").Reader;
 pub const Record = struct {
     data_source: ?DataSource,
 
-    service_identification: ?ServiceIdentification,
+    service_identification: ?u8,
 
-    time_of_track: ?TimeOfTrackInformation,
+    time_of_track: ?u32,
 
     track_status: ?TrackStatus,
 
@@ -18,7 +18,11 @@ pub const Record = struct {
 
     target_identification: ?TargetIdentification,
 
-    track_number: ?TrackNumber,
+    track_number: ?u16,
+
+    acceleration: ?Acceleration,
+
+    mode_3a_code: ?u16,
 };
 
 pub const STI = enum(u2) {
@@ -31,10 +35,6 @@ pub const STI = enum(u2) {
 pub const DataSource = struct {
     sac: u8,
     sic: u8,
-};
-
-pub const TrackNumber = struct {
-    value: u16,
 };
 
 pub const Position = struct {
@@ -50,14 +50,6 @@ pub const Velocity = struct {
 pub const TargetIdentification = struct {
     sti: STI,
     callsign: [8]u8,
-};
-
-pub const ServiceIdentification = struct {
-    value: u8,
-};
-
-pub const TimeOfTrackInformation = struct {
-    raw: u32,
 };
 
 pub const TrackPositionCartesian = struct {
@@ -79,6 +71,11 @@ pub const TrackStatus = struct {
     length: usize = 0,
 };
 
+pub const Acceleration = struct {
+    ax: f32, // m/s²
+    ay: f32, // m/s²
+};
+
 pub fn decode010(reader: *Reader) !DataSource {
     return .{
         .sac = try reader.readByte(),
@@ -86,16 +83,12 @@ pub fn decode010(reader: *Reader) !DataSource {
     };
 }
 
-pub fn decode015(reader: *Reader) !ServiceIdentification {
-    return .{
-        .value = try reader.readByte(),
-    };
+pub fn decode015(reader: *Reader) !u8 {
+    return try reader.readByte();
 }
 
-pub fn decode070(reader: *Reader) !TimeOfTrackInformation {
-    return .{
-        .raw = try reader.readU24(),
-    };
+pub fn decode070(reader: *Reader) !u32 {
+    return try reader.readU24();
 }
 
 pub fn decode080(reader: *Reader) !TrackStatus {
@@ -212,10 +205,22 @@ pub fn decode245(reader: *Reader) !TargetIdentification {
     return result;
 }
 
-pub fn decode040(reader: *Reader) !TrackNumber {
-    return .{
-        .value = try reader.readU16(),
+pub fn decode040(reader: *Reader) !u16 {
+    return try reader.readU16();
+}
+
+pub fn decode210(reader: *Reader) !Acceleration {
+    const raw_ax = try reader.readI8();
+    const raw_ay = try reader.readI8();
+
+    return Acceleration{
+        .ax = @as(f32, raw_ax) * 0.25,
+        .ay = @as(f32, raw_ay) * 0.25,
     };
+}
+
+pub fn decode060(reader: *Reader) !u16 {
+    return try reader.readU16();
 }
 
 fn decodeChar(value: u8) !u8 {

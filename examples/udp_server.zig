@@ -25,7 +25,11 @@ pub fn main(init: std.process.Init) !void {
         const rx_result = try udp_socket.receive(init.io, &buffer);
         const data = buffer[0..rx_result.data.len];
 
-        const message = try asterix.decode(data);
+        const message = asterix.decode(data) catch |err| {
+            std.log.err("ASTERIX decode error: {}", .{err});
+
+            continue;
+        };
 
         // print json
         const options: std.json.Stringify.Options = .{ .emit_strings_as_arrays = false, .emit_null_optional_fields = false };
